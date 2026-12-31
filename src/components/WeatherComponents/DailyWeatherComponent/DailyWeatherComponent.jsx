@@ -16,7 +16,7 @@ const DailyWeatherComponent = ({info}) => {
 		}
 		if(info){
 			const infoPerDay = new Map();
-			info.map((el) => {
+			info.forEach((el) => {
 				const [dateInfo, timeInfo] = [...el['dt_txt'].split(' ')]
 				const hour = timeInfo.split(':')[0];
 				if(hour === '06' || hour === '12' || hour === '21') {
@@ -29,8 +29,7 @@ const DailyWeatherComponent = ({info}) => {
 						const key = times[hour];
 						infoPerDay.set(dateInfo,{[key]: el});
 					}
-				return el;
-			}
+				}
 			})
 			return infoPerDay;
 		}
