@@ -4,7 +4,7 @@ import { useMediaQuery } from "@mui/material";
 import weatherConfig from "../../config/weatherApi.json";
 import cities from "../../cities/cities.json";
 import CurrentWeatherCard from "../WeatherComponents/CurrentWeatherComponent/CurrentWeatherCard";
-import { Box } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 import DailyWeatherComponent from "../WeatherComponents/DailyWeatherComponent/DailyWeatherComponent";
 import SelectComponent from "./Select/Select";
@@ -19,30 +19,32 @@ const Main = () => {
     const isMobile = useMediaQuery('(max-width: 740px)');
 
     const handler = useCallback(async (e) => {
+			if (!e || !e.value) {
+				clear();
+				return;
+			}
+			const city = seacrhSortedList.find((el) => el.name === e.value);
+			if (!city) {
+				return;
+			}
 			setLoading(true);
-			const city = seacrhSortedList.filter((el) => el.name === e.value)[0];
-			if (city) {
-				try {
-					//получение погоды на сегодня
-					const [weatherRes, forecastRes] = await Promise.all([
-					fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${city.coords.lat}&lon=${city.coords.lon}&appid=${weatherConfig["API-Key"]}&units=metric&lang=ru`), 
+			try {
+				//получение погоды на сегодня
+				const [weatherRes, forecastRes] = await Promise.all([
+					fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${city.coords.lat}&lon=${city.coords.lon}&appid=${weatherConfig["API-Key"]}&units=metric&lang=ru`),
 					//получение погоды на 5 дней
 					fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${city.coords.lat}&lon=${city.coords.lon}&appid=${weatherConfig["API-Key"]}&units=metric&lang=ru`)
-				])
+				]);
 				const weatherData = await weatherRes.json();
 				const forecastData = await forecastRes.json();
 
 				setCityName(city.name);
 				setCurrentWeatherInfo(weatherData);
 				setDailyWeatherInfo(forecastData);
-				}catch(err) {
-						console.error('Ошибка', err);
-				}finally {
-						setLoading(false);
-				}
-			}
-			if (!e || !e.value) {
-				clear();
+			} catch (err) {
+				console.error('Ошибка', err);
+			} finally {
+				setLoading(false);
 			}
     }, [seacrhSortedList])
 
@@ -82,7 +84,26 @@ const Main = () => {
 								searchHandler={searchHandler}
 								/>
 						</div>
-						{currentWeatherInfo && (
+						{loading ? (
+								<Box
+										display={"flex"}
+										role="status"
+										aria-live="polite"
+										aria-label="Загрузка погоды"
+										sx={{
+												alignItems: "center",
+												justifyContent: "center",
+												width: (isMobile && "90%") || "80%",
+												marginTop: "5%",
+												marginBottom: "auto",
+										}}
+								>
+										<Box className={`${styles.currentWeatherCard} ${styles.loaderCard}`}>
+												<CircularProgress sx={{ color: "#2D384A" }} aria-hidden="true" />
+												<Typography color="#2D384A">Загрузка погоды...</Typography>
+										</Box>
+								</Box>
+						) : currentWeatherInfo ? (
 								<Box
 										display={"flex"}
 										sx={{
@@ -109,7 +130,7 @@ const Main = () => {
 										</Box>
 										<DailyWeatherComponent info={dailyWeatherInfo} />
 								</Box>
-						)}
+						) : null}
 				</main>
 			</>
     );
