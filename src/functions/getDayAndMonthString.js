@@ -23,6 +23,6 @@ export default function getDayAndMonthString(dateString) {
 			'11': 'Ноября',
 			'12': 'Декабря',
 		}
-		const [year, month, day] = dateString.split('-');
+		const [, month, day] = dateString.split('-');
 		return `${days[numOfDay]}, ${day} ${months[month]}`;
 	}
