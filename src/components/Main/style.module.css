@@ -18,6 +18,14 @@
 	border-radius: 15px;
 }
 
+.loaderCard {
+	align-items: center;
+	justify-content: center;
+	gap: 1em;
+	min-height: 220px;
+	padding: 2em;
+}
+
 .currentWeatherCard__head {
 	display: flex;
 	justify-content: space-around;
